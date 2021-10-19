@@ -791,6 +791,7 @@ VIR_ENUM_IMPL(virQEMUCaps,
               "intel-iommu.svm", /* QEMU_CAPS_INTEL_IOMMU_SVM */
               "virtio-blk.fua", /* QEMU_CAPS_VIRTIO_BLK_FUA */
               "host_device.accept-read-only-device", /* QEMU_CAPS_HOST_DEVICE_ACCEPT_READ_ONLY */
+              "exit-preconfig", /* QEMU_CAPS_EXIT_PRECONFIG */
     );
 
 
@@ -1321,6 +1322,7 @@ struct virQEMUCapsStringFlags virQEMUCapsCommands[] = {
     { "blockdev-set-active", QEMU_CAPS_BLOCKDEV_SET_ACTIVE },
     { "qom-list-get", QEMU_CAPS_QOM_LIST_GET },
     { "query-accelerators", QEMU_CAPS_QUERY_ACCELERATORS },
+    { "exit-preconfig", QEMU_CAPS_EXIT_PRECONFIG },
 };
 
 struct virQEMUCapsStringFlags virQEMUCapsObjectTypes[] = {
