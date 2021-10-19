@@ -772,6 +772,7 @@ typedef enum { /* virQEMUCapsFlags grouping marker for syntax-check */
     QEMU_CAPS_DEVICE_ES1370, /* -device ES1370 */
     QEMU_CAPS_DEVICE_SB16, /* -device sb16 */
     QEMU_CAPS_DEVICE_ISA_PCSPK, /* isa-pcspk device type exists */
+    QEMU_CAPS_EXIT_PRECONFIG, /* exit-preconfig QMP command */
 
     QEMU_CAPS_LAST /* this must always be the last item */
 } virQEMUCapsFlags;

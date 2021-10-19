@@ -798,6 +798,7 @@ VIR_ENUM_IMPL(virQEMUCaps,
               "es1370", /* QEMU_CAPS_DEVICE_ES1370 */
               "sb16", /* QEMU_CAPS_DEVICE_SB16 */
               "isa-pcspk", /* QEMU_CAPS_DEVICE_ISA_PCSPK */
+              "exit-preconfig", /* QEMU_CAPS_EXIT_PRECONFIG */
     );
 
 
@@ -1328,6 +1329,7 @@ struct virQEMUCapsStringFlags virQEMUCapsCommands[] = {
     { "blockdev-set-active", QEMU_CAPS_BLOCKDEV_SET_ACTIVE },
     { "qom-list-get", QEMU_CAPS_QOM_LIST_GET },
     { "query-accelerators", QEMU_CAPS_QUERY_ACCELERATORS },
+    { "exit-preconfig", QEMU_CAPS_EXIT_PRECONFIG },
 };
 
 struct virQEMUCapsStringFlags virQEMUCapsObjectTypes[] = {
