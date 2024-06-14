@@ -140,6 +140,7 @@
   <flag name='intel-hda'/>
   <flag name='ac97'/>
   <flag name='es1370'/>
+  <flag name='sev-guest.legacy-vm-type'/>
   <version>9002002</version>
   <microcodeVersion>61700247</microcodeVersion>
   <package></package>
