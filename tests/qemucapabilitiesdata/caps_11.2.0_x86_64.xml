@@ -241,6 +241,7 @@
   <flag name='es1370'/>
   <flag name='sb16'/>
   <flag name='isa-pcspk'/>
+  <flag name='sev-guest.legacy-vm-type'/>
   <version>11002000</version>
   <microcodeVersion>43100288</microcodeVersion>
   <package>v11.2.0</package>
