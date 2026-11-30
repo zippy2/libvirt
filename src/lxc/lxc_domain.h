@@ -87,3 +87,8 @@ virLXCAssignDeviceNetAlias(virDomainDef *def,
 void
 virLXCAssignDeviceFSAlias(virDomainDef *def,
                           virDomainFSDef *fs);
+
+int
+lxcDomainNamePathsCleanup(virLXCDriverConfig *cfg,
+                          const char *name,
+                          bool bestEffort);
