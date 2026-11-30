@@ -25,6 +25,7 @@
 
 #include "virlog.h"
 #include "virerror.h"
+#include "virfile.h"
 #include "virstring.h"
 #include "virtime.h"
 #include "virsystemd.h"
@@ -435,4 +436,33 @@ virLXCAssignDeviceFSAlias(virDomainDef *def,
     }
 
     fs->info.alias = g_strdup_printf("fs%d", idx);
+}
+
+
+int
+lxcDomainNamePathsCleanup(virLXCDriverConfig *cfg,
+                          const char *name,
+                          bool bestEffort)
+{
+    g_autofree char *cfg_file = NULL;
+    g_autofree char *autostart_link = NULL;
+
+    cfg_file = virDomainConfigFile(cfg->configDir, name);
+    autostart_link = virDomainConfigFile(cfg->autostartDir, name);
+
+    if (virFileExists(cfg_file) &&
+        unlink(cfg_file) < 0) {
+        virReportSystemError(errno, _("Failed to unlink '%1$s'"), cfg_file);
+        if (!bestEffort)
+            return -1;
+    }
+
+    if (virFileIsLink(autostart_link) == 1 &&
+        unlink(autostart_link) < 0) {
+        virReportSystemError(errno, _("Failed to unlink '%1$s'"), autostart_link);
+        if (!bestEffort)
+            return -1;
+    }
+
+    return 0;
 }
