@@ -2761,7 +2761,7 @@ bhyveDomainRenameCallback(virDomainObj *vm,
     new_dom_cfg_file = virDomainConfigFile(cfg->configDir, new_dom_name);
 
     if (bhyveDomainNamePathsCleanup(cfg, new_name, false) < 0)
-        goto cleanup;
+        return -1;
 
     if (vm->autostart) {
         new_dom_autostart_link = virDomainConfigFile(cfg->autostartDir, new_dom_name);
