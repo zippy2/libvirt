@@ -809,8 +809,10 @@ int virNetClientStreamEventRemoveCallback(virNetClientStream *st)
 
  cleanup:
     virObjectUnlock(st);
-    if (cbFree)
+    if (cbFree) {
+        VIR_DEBUG("HELLO cbFree=%p cbOpaque=%p", cbFree, cbOpaque);
         (cbFree)(cbOpaque);
+    }
     return ret;
 }
 
