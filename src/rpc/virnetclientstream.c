@@ -102,6 +102,7 @@ virNetClientStreamEventTimer(int timer G_GNUC_UNUSED, void *opaque)
     virNetClientStream *st = opaque;
     int events = 0;
 
+    virObjectRef(st);
     virObjectLock(st);
 
     if (st->cb &&
@@ -124,10 +125,18 @@ virNetClientStreamEventTimer(int timer G_GNUC_UNUSED, void *opaque)
         virObjectLock(st);
         st->cbDispatch = 0;
 
-        if (!st->cb && cbFree)
+        if (st->cb)
+            cbFree = NULL;
+
+        virObjectUnlock(st);
+
+        if (cbFree)
             (cbFree)(cbOpaque);
+    } else {
+        virObjectUnlock(st);
     }
-    virObjectUnlock(st);
+
+    virObjectUnref(st);
 }
 
 
@@ -770,6 +779,8 @@ int virNetClientStreamEventUpdateCallback(virNetClientStream *st,
 
 int virNetClientStreamEventRemoveCallback(virNetClientStream *st)
 {
+    void *cbOpaque = st->cbOpaque;
+    virFreeCallback cbFree = st->cbFree;
     int ret = -1;
 
     virObjectLock(st);
@@ -783,9 +794,10 @@ int virNetClientStreamEventRemoveCallback(virNetClientStream *st)
         goto cleanup;
     }
 
-    if (!st->cbDispatch &&
-        st->cbFree)
-        (st->cbFree)(st->cbOpaque);
+    if (!st->cbDispatch) {
+        cbFree = st->cbFree;
+        cbOpaque = st->cbOpaque;
+    }
     st->cb = NULL;
     st->cbOpaque = NULL;
     st->cbFree = NULL;
@@ -796,6 +808,10 @@ int virNetClientStreamEventRemoveCallback(virNetClientStream *st)
 
  cleanup:
     virObjectUnlock(st);
+    if (cbFree) {
+        VIR_DEBUG("HELLO cbFree=%p cbOpaque=%p", cbFree, cbOpaque);
+        (cbFree)(cbOpaque);
+    }
     return ret;
 }
 
