@@ -84,7 +84,7 @@ int virHostCPUGetMSRFromKVM(unsigned long index,
 int virHostCPUGetMSR(unsigned long index,
                      uint64_t *msr);
 
-struct kvm_cpuid2 *virHostCPUGetCPUID(void);
+struct kvm_cpuid2 *virHostCPUGetCPUID(bool hyperv);
 
 virHostCPUTscInfo *virHostCPUGetTscInfo(void);
 

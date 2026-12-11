@@ -1518,7 +1518,7 @@ virHostCPUGetCPUIDFilterVolatile(struct kvm_cpuid2 *kvm_cpuid)
 
 
 struct kvm_cpuid2 *
-virHostCPUGetCPUID(void)
+virHostCPUGetCPUID(bool hyperv)
 {
     size_t alloc_size;
     VIR_AUTOCLOSE fd = open(KVM_DEVICE, O_RDONLY);
@@ -1534,7 +1534,10 @@ virHostCPUGetCPUID(void)
      * capabilities, an error (E2BIG) is returned.  If the number is too high,
      * the 'nent' field is adjusted and an error (ENOMEM) is returned.  If the
      * number is just right, the 'nent' field is adjusted to the number of valid
-     * entries in the 'entries' array, which is then filled. */
+     * entries in the 'entries' array, which is then filled.
+     *
+     * Iff KVM has KVM_CAP_SYS_HYPERV_CPUID extension, then @hyperv can be set
+     * to true.*/
     for (alloc_size = 64; alloc_size <= 65536; alloc_size *= 2) {
         g_autofree struct kvm_cpuid2 *kvm_cpuid = NULL;
 
@@ -1542,7 +1545,8 @@ virHostCPUGetCPUID(void)
                               sizeof(struct kvm_cpuid_entry2) * alloc_size);
         kvm_cpuid->nent = alloc_size;
 
-        if (ioctl(fd, KVM_GET_SUPPORTED_CPUID, kvm_cpuid) == 0) {
+        if ((!hyperv && ioctl(fd, KVM_GET_SUPPORTED_CPUID, kvm_cpuid) == 0) ||
+            (hyperv && ioctl(fd, KVM_GET_SUPPORTED_HV_CPUID, kvm_cpuid) == 0)) {
             virHostCPUGetCPUIDFilterVolatile(kvm_cpuid);
             return g_steal_pointer(&kvm_cpuid);
         }
@@ -1617,7 +1621,7 @@ virHostCPUGetTscInfo(void)
 #else
 
 struct kvm_cpuid2 *
-virHostCPUGetCPUID(void)
+virHostCPUGetCPUID(bool hyperv G_GNUC_UNUSED)
 {
     virReportSystemError(ENOSYS, "%s",
                          _("Reading CPUID is not supported on this platform"));

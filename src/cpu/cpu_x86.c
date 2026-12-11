@@ -3705,7 +3705,7 @@ virCPUx86DataGetHost(void)
     g_autofree struct kvm_cpuid2 *kvm_cpuid = NULL;
     virCPUx86DataItem zero = { 0 };
 
-    if ((kvm_cpuid = virHostCPUGetCPUID()) == NULL)
+    if ((kvm_cpuid = virHostCPUGetCPUID(false)) == NULL)
         return NULL;
 
     cpuid = virCPUDataNew(virArchFromHost());
