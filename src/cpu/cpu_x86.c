@@ -120,6 +120,10 @@ static virCPUx86Feature x86_kvm_features[] =
 {
     KVM_FEATURE(VIR_CPU_x86_KVM_PV_UNHALT),
     KVM_FEATURE(VIR_CPU_x86_HV_RUNTIME),
+};
+
+static virCPUx86Feature x86_hyperv_features[] =
+{
     KVM_FEATURE(VIR_CPU_x86_HV_SYNIC),
     KVM_FEATURE(VIR_CPU_x86_HV_STIMER),
     KVM_FEATURE(VIR_CPU_x86_HV_XMM_INPUT),
@@ -431,11 +435,15 @@ static virCPUx86Feature *
 x86FeatureFindInternal(const char *name)
 {
     size_t i;
-    size_t count = G_N_ELEMENTS(x86_kvm_features);
 
-    for (i = 0; i < count; i++) {
+    for (i = 0; i < G_N_ELEMENTS(x86_kvm_features); i++) {
         if (STREQ(x86_kvm_features[i].name, name))
             return x86_kvm_features + i;
+    }
+
+    for (i = 0; i < G_N_ELEMENTS(x86_hyperv_features); i++) {
+        if (STREQ(x86_hyperv_features[i].name, name))
+            return x86_hyperv_features + i;
     }
 
     return NULL;
@@ -3727,6 +3735,33 @@ virCPUx86DataGetHost(void)
             continue;
 
         cpuid->data.x86.len++;
+    }
+
+    if (i > 0) {
+        g_autofree struct kvm_cpuid2 *hyperv_cpuid = NULL;
+
+        if ((hyperv_cpuid = virHostCPUGetCPUID(true)) == NULL)
+            return NULL;
+
+        cpuid->data.x86.items = g_renew(virCPUx86DataItem, cpuid->data.x86.items,
+                                        cpuid->data.x86.len + hyperv_cpuid->nent);
+
+        for (i = 0; i < hyperv_cpuid->nent; i++) {
+            virCPUx86DataItem *item = &cpuid->data.x86.items[cpuid->data.x86.len];
+            item->type = VIR_CPU_X86_DATA_CPUID;
+            item->data.cpuid.eax_in = kvm_cpuid->entries[i].function;
+            item->data.cpuid.ecx_in = kvm_cpuid->entries[i].index;
+            item->data.cpuid.eax = kvm_cpuid->entries[i].eax;
+            item->data.cpuid.ebx = kvm_cpuid->entries[i].ebx;
+            item->data.cpuid.ecx = kvm_cpuid->entries[i].ecx;
+            item->data.cpuid.edx = kvm_cpuid->entries[i].edx;
+
+            /* skip all-zero leaves same as we do in the XML formatter */
+            if (virCPUx86DataItemMatch(item, &zero))
+                continue;
+
+            cpuid->data.x86.len++;
+        }
     }
 
     /* the rest of the code expects the function to be in order */
