@@ -3700,40 +3700,52 @@ virCPUx86DataIsIdentical(const virCPUData *a,
 static virCPUData *
 virCPUx86DataGetHost(void)
 {
-    size_t i;
-    virCPUData *cpuid;
-    g_autofree struct kvm_cpuid2 *kvm_cpuid = NULL;
-    virCPUx86DataItem zero = { 0 };
-
-    if ((kvm_cpuid = virHostCPUGetCPUID(false)) == NULL)
-        return NULL;
+    size_t j;
+    g_autoptr(virCPUData) cpuid = NULL;
 
     cpuid = virCPUDataNew(virArchFromHost());
-    cpuid->data.x86.len = 0;
-    cpuid->data.x86.items = g_new0(virCPUx86DataItem, kvm_cpuid->nent);
 
-    for (i = 0; i < kvm_cpuid->nent; ++i) {
-        virCPUx86DataItem *item = &cpuid->data.x86.items[cpuid->data.x86.len];
-        item->type = VIR_CPU_X86_DATA_CPUID;
-        item->data.cpuid.eax_in = kvm_cpuid->entries[i].function;
-        item->data.cpuid.ecx_in = kvm_cpuid->entries[i].index;
-        item->data.cpuid.eax = kvm_cpuid->entries[i].eax;
-        item->data.cpuid.ebx = kvm_cpuid->entries[i].ebx;
-        item->data.cpuid.ecx = kvm_cpuid->entries[i].ecx;
-        item->data.cpuid.edx = kvm_cpuid->entries[i].edx;
+    for (j = 0; j < 2; j++) {
+        g_autofree struct kvm_cpuid2 *kvm_cpuid = NULL;
+        bool hyperv = false;
+        size_t i;
 
-        /* skip all-zero leaves same as we do in the XML formatter */
-        if (virCPUx86DataItemMatch(item, &zero))
-            continue;
+        /* First iteration is for KVM CPUID, the second for KVM HV CPUID. */
+        if (j == 1 && virHostCPUCheckKVMSupportsHyperv())
+            hyperv = true;
 
-        cpuid->data.x86.len++;
+        if ((kvm_cpuid = virHostCPUGetCPUID(hyperv)) == NULL)
+            return NULL;
+
+        cpuid->data.x86.items = g_renew(virCPUx86DataItem,
+                                        cpuid->data.x86.items,
+                                        cpuid->data.x86.len + kvm_cpuid->nent);
+
+        for (i = 0; i < kvm_cpuid->nent; ++i) {
+            virCPUx86DataItem *item = &cpuid->data.x86.items[cpuid->data.x86.len];
+            virCPUx86DataItem zero = { 0 };
+
+            item->type = VIR_CPU_X86_DATA_CPUID;
+            item->data.cpuid.eax_in = kvm_cpuid->entries[i].function;
+            item->data.cpuid.ecx_in = kvm_cpuid->entries[i].index;
+            item->data.cpuid.eax = kvm_cpuid->entries[i].eax;
+            item->data.cpuid.ebx = kvm_cpuid->entries[i].ebx;
+            item->data.cpuid.ecx = kvm_cpuid->entries[i].ecx;
+            item->data.cpuid.edx = kvm_cpuid->entries[i].edx;
+
+            /* skip all-zero leaves same as we do in the XML formatter */
+            if (virCPUx86DataItemMatch(item, &zero))
+                continue;
+
+            cpuid->data.x86.len++;
+        }
     }
 
     /* the rest of the code expects the function to be in order */
     g_qsort_with_data(cpuid->data.x86.items, cpuid->data.x86.len,
                       sizeof(virCPUx86DataItem), virCPUx86DataSorter, NULL);
 
-    return cpuid;
+    return g_steal_pointer(&cpuid);
 }
 #endif
 
