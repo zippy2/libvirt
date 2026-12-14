@@ -1561,6 +1561,22 @@ virHostCPUGetCPUID(void)
     return NULL;
 }
 
+
+bool
+virHostCPUCheckKVMSupportsHyperv(void)
+{
+    VIR_AUTOCLOSE fd = open(KVM_DEVICE, O_RDONLY);
+
+    if (fd < 0)
+        return false;
+
+    if (ioctl(fd, KVM_CHECK_EXTENSION, KVM_CAP_SYS_HYPERV_CPUID) <= 0)
+        return false;
+
+    return true;
+}
+
+
 /*
  * This function should only be called when the host CPU supports invariant TSC
  * (invtsc CPUID feature).
@@ -1622,6 +1638,12 @@ virHostCPUGetCPUID(void)
     virReportSystemError(ENOSYS, "%s",
                          _("Reading CPUID is not supported on this platform"));
     return NULL;
+}
+
+bool
+virHostCPUCheckKVMSupportsHyperv(void)
+{
+    return false;
 }
 
 int

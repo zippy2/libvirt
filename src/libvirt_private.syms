@@ -2626,6 +2626,7 @@ virHookPresent;
 
 
 # util/virhostcpu.h
+virHostCPUCheckKVMSupportsHyperv;
 virHostCPUGetAvailableCPUsBitmap;
 virHostCPUGetCount;
 virHostCPUGetCPUID;
