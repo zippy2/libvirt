@@ -86,6 +86,8 @@ int virHostCPUGetMSR(unsigned long index,
 
 struct kvm_cpuid2 *virHostCPUGetCPUID(void);
 
+bool virHostCPUCheckKVMSupportsHyperv(void);
+
 virHostCPUTscInfo *virHostCPUGetTscInfo(void);
 
 int virHostCPUGetSignature(char **signature);
