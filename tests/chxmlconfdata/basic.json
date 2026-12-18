@@ -1,0 +1,22 @@
+{
+  "console": {
+    "mode": "Pty"
+  },
+  "cpus": {
+    "boot_vcpus": 2,
+    "max_vcpus": 2
+  },
+  "memory": {
+    "size": 2147483648
+  },
+  "kernel": {
+    "path": "/path/to/hypervisor-fw"
+  },
+  "disks": [
+    {
+      "path": "/path/to/disk.raw",
+      "image_type": "Raw",
+      "id": "virtio-disk0"
+    }
+  ]
+}
