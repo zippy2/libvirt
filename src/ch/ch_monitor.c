@@ -755,8 +755,10 @@ virCHMonitorBuildPlatformJson(virJSONValue *content, virDomainDef *vmdef)
     return 0;
 }
 
-static int
-virCHMonitorBuildVMJson(virCHDriver *driver, virDomainDef *vmdef,
+int
+virCHMonitorBuildVMJson(virCHDriver *driver,
+                        virDomainDef *vmdef,
+                        bool pretty,
                         char **jsonstr)
 {
     g_autoptr(virJSONValue) content = virJSONValueNewObject();
@@ -798,7 +800,7 @@ virCHMonitorBuildVMJson(virCHDriver *driver, virDomainDef *vmdef,
     if (virCHMonitorBuildDevicesJson(content, vmdef) < 0)
         return -1;
 
-    if (!(*jsonstr = virJSONValueToString(content, false)))
+    if (!(*jsonstr = virJSONValueToString(content, pretty)))
         return -1;
 
     return 0;
@@ -1432,7 +1434,7 @@ virCHMonitorCreateVM(virCHDriver *driver, virCHMonitor *mon)
     headers = curl_slist_append(headers, "Accept: application/json");
     headers = curl_slist_append(headers, "Content-Type: application/json");
 
-    if (virCHMonitorBuildVMJson(driver, mon->vm->def, &payload) != 0)
+    if (virCHMonitorBuildVMJson(driver, mon->vm->def, false, &payload) != 0)
         return -1;
 
     VIR_WITH_OBJECT_LOCK_GUARD(mon) {
