@@ -22,9 +22,9 @@ testCompareXMLToXMLHelper(const void *data)
     g_autofree char *xml_in = NULL;
     g_autofree char *xml_out = NULL;
 
-    xml_in = g_strdup_printf("%s/chxml2xmlin/%s.xml",
+    xml_in = g_strdup_printf("%s/chxmlconfdata/%s.xml",
                              abs_srcdir, info->name);
-    xml_out = g_strdup_printf("%s/chxml2xmlout/%s.xml",
+    xml_out = g_strdup_printf("%s/chxmlconfdata/%s-out.xml",
                               abs_srcdir, info->name);
 
     return testCompareDomXML2XMLFiles(NULL, info->driver->xmlopt,
@@ -74,4 +74,4 @@ mymain(void)
     return ret == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
-VIR_TEST_MAIN_PRELOAD(mymain, VIR_TEST_MOCK("chxml2xml"))
+VIR_TEST_MAIN_PRELOAD(mymain, VIR_TEST_MOCK("chxmlconf"))
