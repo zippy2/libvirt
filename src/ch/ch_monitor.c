@@ -411,12 +411,6 @@ virCHMonitorBuildDiskSrcJson(virJSONValue **json,
 {
     const char *chFormat = NULL;
 
-    if (!src->path) {
-        virReportError(VIR_ERR_INVALID_ARG, "%s",
-                       _("Missing disk file path in domain"));
-        return -1;
-    }
-
     switch ((virStorageFileFormat)src->format) {
     case VIR_STORAGE_FILE_RAW:
         chFormat = "Raw";
@@ -447,9 +441,7 @@ virCHMonitorBuildDiskSrcJson(virJSONValue **json,
     case VIR_STORAGE_FILE_QCOW:
     case VIR_STORAGE_FILE_QED:
     case VIR_STORAGE_FILE_LAST:
-        virReportError(VIR_ERR_CONFIG_UNSUPPORTED,
-                       _("Unsupported disk source type '%1$s'. Supported types are raw, qcow2, vhd and vmdk."),
-                       virStorageFileFormatTypeToString(src->format));
+        virReportEnumRangeError(virStorageFileFormat, src->format);
         return -1;
     }
 
