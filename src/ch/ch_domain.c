@@ -209,6 +209,58 @@ chValidateDomainDef(const virDomainDef *def,
 }
 
 static int
+chValidateDomainDeviceDefDisk(const virDomainDiskDef *disk)
+{
+    virStorageSource *src = disk->src;
+
+    if (!src)
+        return 0;
+
+    if (src->type != VIR_STORAGE_TYPE_FILE) {
+        virReportError(VIR_ERR_CONFIG_UNSUPPORTED, "%s",
+                       _("unsupported disk type"));
+        return -1;
+    }
+
+    if (!src->path) {
+        virReportError(VIR_ERR_INVALID_ARG, "%s",
+                       _("Missing disk file path in domain"));
+        return -1;
+    }
+
+    switch ((virStorageFileFormat)src->format) {
+    case VIR_STORAGE_FILE_RAW:
+    case VIR_STORAGE_FILE_QCOW2:
+    case VIR_STORAGE_FILE_VHD:
+    case VIR_STORAGE_FILE_VMDK:
+        break;
+
+    case VIR_STORAGE_FILE_AUTO_SAFE:
+    case VIR_STORAGE_FILE_AUTO:
+    case VIR_STORAGE_FILE_NONE:
+    case VIR_STORAGE_FILE_DIR:
+    case VIR_STORAGE_FILE_BOCHS:
+    case VIR_STORAGE_FILE_CLOOP:
+    case VIR_STORAGE_FILE_DMG:
+    case VIR_STORAGE_FILE_ISO:
+    case VIR_STORAGE_FILE_VPC:
+    case VIR_STORAGE_FILE_VDI:
+    case VIR_STORAGE_FILE_FAT:
+    case VIR_STORAGE_FILE_PLOOP:
+    case VIR_STORAGE_FILE_BACKING:
+    case VIR_STORAGE_FILE_QCOW:
+    case VIR_STORAGE_FILE_QED:
+    case VIR_STORAGE_FILE_LAST:
+        virReportError(VIR_ERR_CONFIG_UNSUPPORTED,
+                       _("Unsupported disk source type '%1$s'. Supported types are raw, qcow2, vhd and vmdk."),
+                       virStorageFileFormatTypeToString(src->format));
+        return -1;
+    }
+
+    return 0;
+}
+
+static int
 chValidateDomainDeviceDef(const virDomainDeviceDef *dev,
                           const virDomainDef *def G_GNUC_UNUSED,
                           void *opaque G_GNUC_UNUSED,
@@ -216,6 +268,8 @@ chValidateDomainDeviceDef(const virDomainDeviceDef *dev,
 {
     switch (dev->type) {
     case VIR_DOMAIN_DEVICE_DISK:
+        return chValidateDomainDeviceDefDisk(dev->data.disk);
+
     case VIR_DOMAIN_DEVICE_NET:
     case VIR_DOMAIN_DEVICE_MEMORY:
     case VIR_DOMAIN_DEVICE_VSOCK:
