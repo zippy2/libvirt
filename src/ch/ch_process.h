@@ -23,6 +23,8 @@
 #include "ch_conf.h"
 #include "internal.h"
 
+int virCHProcessPrepareDomain(virDomainObj *vm);
+
 int virCHProcessStart(virCHDriver *driver,
                       virDomainObj *vm,
                       virDomainRunningReason reason);
