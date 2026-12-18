@@ -913,7 +913,7 @@ virCHProcessPrepareHost(virCHDriver *driver, virDomainObj *vm)
  * This function MUST be called before virCHProcessPrepareHost().
  *
  */
-static int
+int
 virCHProcessPrepareDomain(virDomainObj *vm)
 {
     virCHDomainObjPrivate *priv = vm->privateData;
