@@ -127,6 +127,10 @@ G_DEFINE_AUTOPTR_CLEANUP_FUNC(virCHMonitor, virCHMonitorClose);
 
 
 int virCHMonitorCreateVM(virCHDriver *driver, virCHMonitor *mon);
+int virCHMonitorBuildVMJson(virCHDriver *driver,
+                            virDomainDef *vmdef,
+                            bool pretty,
+                            char **jsonstr);
 int virCHMonitorBootVM(virCHMonitor *mon, domainLogContext *logCtxt);
 int virCHMonitorShutdownVM(virCHMonitor *mon);
 int virCHMonitorShutdownVMM(virCHMonitor *mon);
