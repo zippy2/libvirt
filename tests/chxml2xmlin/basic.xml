@@ -16,6 +16,7 @@
   <devices>
     <emulator>/usr/local/bin/cloud-hypervisor</emulator>
     <disk type='file' device='disk'>
+      <driver type='raw'/>
       <source file='/path/to/disk.raw'/>
       <target dev='vda' bus='virtio'/>
     </disk>
