@@ -8,6 +8,7 @@
 
 #include "internal.h"
 #include "virfile.h"
+#include "virhostdev.h"
 
 bool
 virFileExists(const char *path)
@@ -17,4 +18,10 @@ virFileExists(const char *path)
     if (STREQ(path, "/dev/mshv"))
         return true;
     return access(path, F_OK) == 0;
+}
+
+bool
+virHostdevHostSupportsPassthroughVFIO(void)
+{
+    return true;
 }

@@ -236,4 +236,4 @@ virHostdevUpdateActiveNVMeDevices(virHostdevManager *hostdev_mgr,
 bool
 virHostdevNeedsVFIO(const virDomainHostdevDef *hostdev);
 
-bool virHostdevHostSupportsPassthroughVFIO(void);
+bool virHostdevHostSupportsPassthroughVFIO(void) ATTRIBUTE_MOCKABLE;
