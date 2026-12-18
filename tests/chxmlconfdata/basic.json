@@ -18,5 +18,10 @@
       "image_type": "Raw",
       "id": "virtio-disk0"
     }
+  ],
+  "devices": [
+    {
+      "path": "/sys/bus/pci/devices/0000:00:02.0/"
+    }
   ]
 }
