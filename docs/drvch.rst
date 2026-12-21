@@ -65,19 +65,20 @@ Firmware is from
    <domain type='kvm'>
      <name>cloudhypervisor</name>
      <uuid>4dea22b3-1d52-d8f3-2516-782e98ab3fa0</uuid>
+     <memory unit='G'>2</memory>
+     <vcpu>2</vcpu>
      <os>
        <type>hvm</type>
-       <kernel>hypervisor-fw</kernel>
+       <kernel>/path/to/hypervisor-fw</kernel>
      </os>
-     <memory unit='G'>2</memory>
      <devices>
        <disk type='file'>
-         <source file='disk.raw'/>
+         <driver type='raw'/>
+         <source file='/path/to/disk.raw'/>
          <target dev='vda' bus='virtio'/>
        </disk>
        <interface type='ethernet'>
          <model type='virtio'/>
        </interface>
      </devices>
-     <vcpu>2</vcpu>
    </domain>
