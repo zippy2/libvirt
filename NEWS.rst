@@ -15,6 +15,13 @@ v13.0.0 (unreleased)
 
 * **Removed features**
 
+  * ch: Require disk source format
+
+    As of this release, and/or as of cloud-hypervisor v54.0 the autodetection
+    of disk source format is disabled and no longer supported. This means that
+    users have to specify the disk source format using ``<driver type=''/>``
+    element. Supported values are: ``raw``, ``qcow2``, ``vhd`` and ``vmdk``.
+
 * **New features**
 
   * qemu: report guest panic information in domain stats
