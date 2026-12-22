@@ -241,7 +241,12 @@ qemuDomainJobDataToInfo(virDomainJobData *jobData,
     }
 
     info->dataTotal = info->memTotal + info->fileTotal;
-    info->dataRemaining = info->memRemaining + info->fileRemaining;
+    if (priv->stats.mig.has_system_wide_remaining) {
+        info->dataRemaining = priv->stats.mig.system_wide_remaining +
+            info->fileRemaining;
+    } else {
+        info->dataRemaining = info->memRemaining + info->fileRemaining;
+    }
     info->dataProcessed = info->memProcessed + info->fileProcessed;
 
     return 0;
@@ -262,6 +267,8 @@ qemuDomainMigrationJobDataToParams(virDomainJobData *jobData,
     int npar = 0;
     unsigned long long mirrorRemaining = mirrorStats->total -
                                          mirrorStats->transferred;
+    unsigned long long dataRemaining = stats->disk_remaining +
+                                       mirrorRemaining;
 
     if (virTypedParamsAddInt(&par, &npar, &maxpar,
                              VIR_DOMAIN_JOB_OPERATION,
@@ -300,11 +307,15 @@ qemuDomainMigrationJobDataToParams(virDomainJobData *jobData,
                                 stats->setup_time) < 0)
         goto error;
 
-    if (stats->has_system_wide_remaining &&
-        virTypedParamsAddULLong(&par, &npar, &maxpar,
-                                VIR_DOMAIN_JOB_SYSTEM_WIDE_REMAINING,
-                                stats->system_wide_remaining) < 0) {
-        goto error;
+    if (stats->has_system_wide_remaining) {
+        if (virTypedParamsAddULLong(&par, &npar, &maxpar,
+                                    VIR_DOMAIN_JOB_SYSTEM_WIDE_REMAINING,
+                                    stats->system_wide_remaining) < 0) {
+            goto error;
+        }
+        dataRemaining += stats->system_wide_remaining;
+    } else {
+        dataRemaining += stats->ram_remaining;
     }
 
     if (virTypedParamsAddULLong(&par, &npar, &maxpar,
@@ -319,9 +330,7 @@ qemuDomainMigrationJobDataToParams(virDomainJobData *jobData,
                                 mirrorStats->transferred) < 0 ||
         virTypedParamsAddULLong(&par, &npar, &maxpar,
                                 VIR_DOMAIN_JOB_DATA_REMAINING,
-                                stats->ram_remaining +
-                                stats->disk_remaining +
-                                mirrorRemaining) < 0)
+                                dataRemaining) < 0)
         goto error;
 
     if (virTypedParamsAddULLong(&par, &npar, &maxpar,
