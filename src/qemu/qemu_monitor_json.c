@@ -3454,6 +3454,11 @@ qemuMonitorJSONGetMigrationStatsReply(virJSONValue *reply,
                 return -1;
             }
         }
+
+        if (virJSONValueObjectGetNumberUlong(ret, "remaining",
+                                             &stats->system_wide_remaining) == 0) {
+            stats->has_system_wide_remaining = true;
+        }
         break;
     }
 
