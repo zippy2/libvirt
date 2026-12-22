@@ -1050,6 +1050,10 @@ struct _qemuMonitorMigrationStats {
     unsigned long long ram_page_size;
     unsigned long long ram_iteration;
     unsigned long long ram_postcopy_reqs;
+    /* Per QEMU docs this is sum of ram_remaining and other
+     * devices (like VFIO devices). */
+    bool has_system_wide_remaining;
+    unsigned long long system_wide_remaining;
 
     unsigned long long disk_transferred;
     unsigned long long disk_remaining;

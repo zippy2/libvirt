@@ -1664,6 +1664,8 @@ testQemuMonitorJSONqemuMonitorJSONGetMigrationStats(const void *opaque)
     expectedStats.ram_normal_bytes = 188416;
     expectedStats.ram_page_size = 4096;
     expectedStats.ram_iteration = 1;
+    expectedStats.has_system_wide_remaining = true;
+    expectedStats.system_wide_remaining = 2751262720;
 
     if (qemuMonitorTestAddItem(test, "query-migrate",
                                "{"
