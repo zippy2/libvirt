@@ -211,6 +211,7 @@
     <compression_cache_misses>134</compression_cache_misses>
     <compression_overflow>135</compression_overflow>
     <auto_converge_throttle>14</auto_converge_throttle>
+    <vfio_data_transferred>123</vfio_data_transferred>
   </statistics>
   <cpu mode='host-passthrough' check='partial' migratable='on'/>
   <allowReboot value='yes'/>

@@ -725,6 +725,12 @@ qemuMigrationCookieStatisticsXMLFormat(virBuffer *buf,
                       VIR_DOMAIN_JOB_AUTO_CONVERGE_THROTTLE,
                       stats->cpu_throttle_percentage);
 
+    if (stats->vfio_data_transferred) {
+        virBufferAsprintf(buf, "<%1$s>%2$llu<%1$s>\n",
+                          VIR_DOMAIN_JOB_VFIO_DATA_TRANSFERRED,
+                          stats->vfio_data_transferred);
+    }
+
     virBufferAdjustIndent(buf, -2);
     virBufferAddLit(buf, "</statistics>\n");
 }
@@ -1104,6 +1110,9 @@ qemuMigrationCookieStatisticsXMLParse(xmlXPathContextPtr ctxt)
 
     virXPathInt("string(./" VIR_DOMAIN_JOB_AUTO_CONVERGE_THROTTLE "[1])",
                 ctxt, &stats->cpu_throttle_percentage);
+
+    virXPathULongLong("string(./" VIR_DOMAIN_JOB_VFIO_DATA_TRANSFERRED "[1])",
+                          ctxt, &stats->vfio_data_transferred);
 
     return jobData;
 }
