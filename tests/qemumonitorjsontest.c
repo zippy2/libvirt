@@ -1649,23 +1649,51 @@ testQemuMonitorJSONqemuMonitorJSONGetMigrationStats(const void *opaque)
         return -1;
 
     expectedStats.status = QEMU_MONITOR_MIGRATION_STATUS_ACTIVE;
-    expectedStats.total_time = 47;
-    expectedStats.ram_total = 1611038720;
-    expectedStats.ram_remaining = 1605013504;
-    expectedStats.ram_transferred = 3625548;
+    expectedStats.total_time = 239;
+    expectedStats.downtime_set = true;
+    expectedStats.downtime = 300;
+    expectedStats.setup_time_set = true;
+    expectedStats.setup_time = 1;
+    expectedStats.ram_transferred = 4191492;
+    expectedStats.ram_remaining = 2474020864;
+    expectedStats.ram_total = 4304482304;
+    expectedStats.ram_bps = 19008529;
+    expectedStats.ram_duplicate_set = true;
+    expectedStats.ram_duplicate = 446843;
+    expectedStats.ram_normal = 46;
+    expectedStats.ram_normal_bytes = 188416;
+    expectedStats.ram_page_size = 4096;
+    expectedStats.ram_iteration = 1;
 
     if (qemuMonitorTestAddItem(test, "query-migrate",
                                "{"
                                "    \"return\": {"
+                               "        \"expected-downtime\": 300,"
+                               "        \"remaining\": 2751262720,"
                                "        \"status\": \"active\","
-                               "        \"total-time\": 47,"
+                               "        \"setup-time\": 1,"
+                               "        \"total-time\": 239,"
                                "        \"ram\": {"
-                               "            \"total\": 1611038720,"
-                               "            \"remaining\": 1605013504,"
-                               "            \"transferred\": 3625548"
+                               "            \"total\": 4304482304,"
+                               "            \"postcopy-requests\": 0,"
+                               "            \"dirty-sync-count\": 1,"
+                               "            \"multifd-bytes\": 0,"
+                               "            \"pages-per-second\": 2112019,"
+                               "            \"downtime-bytes\": 0,"
+                               "            \"page-size\": 4096,"
+                               "            \"remaining\": 2474020864,"
+                               "            \"postcopy-bytes\": 0,"
+                               "            \"mbps\": 152.06823529411764,"
+                               "            \"transferred\": 4191492,"
+                               "            \"dirty-sync-missed-zero-copy\": 0,"
+                               "            \"precopy-bytes\": 4210413,"
+                               "            \"duplicate\": 446843,"
+                               "            \"dirty-pages-rate\": 0,"
+                               "            \"normal-bytes\": 188416,"
+                               "            \"normal\": 46"
                                "        }"
                                "    },"
-                               "    \"id\": \"libvirt-13\""
+                               "    \"id\": \"libvirt-34\""
                                "}") < 0 ||
         qemuMonitorTestAddItem(test, "query-migrate",
                                "{"
