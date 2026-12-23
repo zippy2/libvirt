@@ -690,6 +690,12 @@ qemuMigrationCookieStatisticsXMLFormat(virBuffer *buf,
                       VIR_DOMAIN_JOB_MEMORY_PAGE_SIZE,
                       stats->ram_page_size);
 
+    if (stats->has_system_wide_remaining) {
+        virBufferAsprintf(buf, "<%1$s>%2$llu</%1$s>\n",
+                          VIR_DOMAIN_JOB_SYSTEM_WIDE_REMAINING,
+                          stats->system_wide_remaining);
+    }
+
     virBufferAsprintf(buf, "<%1$s>%2$llu</%1$s>\n",
                       VIR_DOMAIN_JOB_DISK_TOTAL,
                       stats->disk_total);
@@ -1086,6 +1092,11 @@ qemuMigrationCookieStatisticsXMLParse(xmlXPathContextPtr ctxt)
 
     virXPathULongLong("string(./" VIR_DOMAIN_JOB_MEMORY_PAGE_SIZE "[1])",
                       ctxt, &stats->ram_page_size);
+
+    if (virXPathULongLong("string(./" VIR_DOMAIN_JOB_SYSTEM_WIDE_REMAINING "[1])",
+                          ctxt, &stats->system_wide_remaining) == 0) {
+        stats->has_system_wide_remaining = true;
+    }
 
     virXPathULongLong("string(./" VIR_DOMAIN_JOB_DISK_TOTAL "[1])",
                       ctxt, &stats->disk_total);

@@ -199,6 +199,7 @@
     <memory_iteration>7</memory_iteration>
     <memory_postcopy_requests>8</memory_postcopy_requests>
     <memory_page_size>9</memory_page_size>
+    <system_wide_remaining>128</system_wide_remaining>
     <disk_total>10</disk_total>
     <disk_processed>11</disk_processed>
     <disk_remaining>12</disk_remaining>
