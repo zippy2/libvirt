@@ -212,6 +212,7 @@
     <compression_overflow>135</compression_overflow>
     <auto_converge_throttle>14</auto_converge_throttle>
     <vfio_data_transferred>123</vfio_data_transferred>
+    <system_wide_remaining>128</system_wide_remaining>
   </statistics>
   <cpu mode='host-passthrough' check='partial' migratable='on'/>
   <allowReboot value='yes'/>

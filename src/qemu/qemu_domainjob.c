@@ -300,6 +300,13 @@ qemuDomainMigrationJobDataToParams(virDomainJobData *jobData,
                                 stats->setup_time) < 0)
         goto error;
 
+    if (stats->has_system_wide_remaining &&
+        virTypedParamsAddULLong(&par, &npar, &maxpar,
+                                VIR_DOMAIN_JOB_SYSTEM_WIDE_REMAINING,
+                                stats->system_wide_remaining) < 0) {
+        goto error;
+    }
+
     if (virTypedParamsAddULLong(&par, &npar, &maxpar,
                                 VIR_DOMAIN_JOB_DATA_TOTAL,
                                 stats->ram_total +

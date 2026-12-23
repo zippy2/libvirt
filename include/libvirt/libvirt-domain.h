@@ -6661,6 +6661,16 @@ typedef enum {
 # define VIR_DOMAIN_JOB_VFIO_DATA_TRANSFERRED "vfio_data_transferred"
 
 /**
+ * VIR_DOMAIN_JOB_SYSTEM_WIDE_REMAINING:
+ * virDomainGetJobStats field: as VIR_DOMAIN_JOB_MEMORY_REMAINING
+ * but including guest memory and devices memory (e.g. VFIO), as
+ * VIR_TYPED_PARAM_ULLONG.
+ *
+ * Since: 13.0.0
+ */
+# define VIR_DOMAIN_JOB_SYSTEM_WIDE_REMAINING "system_wide_remaining"
+
+/**
  * virConnectDomainEventGenericCallback:
  * @conn: the connection pointer
  * @dom: the domain pointer
