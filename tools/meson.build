@@ -360,7 +360,7 @@ if conf.has('WITH_QEMU')
                  install_dir: bindir)
 endif
 
-if bash_completion_dep.found()
+if bash_completion_dir != ''
   subdir('bash-completion')
 endif
 

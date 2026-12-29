@@ -960,9 +960,6 @@ if audit_dep.found()
   conf.set('WITH_AUDIT', 1)
 endif
 
-bash_completion_version = '2.0'
-bash_completion_dep = dependency('bash-completion', version: '>=' + bash_completion_version, required: get_option('bash_completion'))
-
 blkid_version = '2.17'
 blkid_dep = dependency('blkid', version: '>=' + blkid_version, required: get_option('blkid'))
 if blkid_dep.found()
@@ -1420,26 +1417,28 @@ endif
 
 # generic build dependencies checks
 
-if bash_completion_dep.found() and not readline_dep.found()
-  if get_option('bash_completion').enabled()
-    error('readline is required for bash completion support')
-  else
-    bash_completion_dep = dependency('', required: false)
-  endif
-endif
-if bash_completion_dep.found()
-  bash_completion_dir = get_option('bash_completion_dir')
-  if bash_completion_dir == ''
-    bash_completion_dir = bash_completion_dep.get_variable(pkgconfig : 'completionsdir')
-    bash_completion_prefix = bash_completion_dep.get_variable(pkgconfig : 'prefix')
-    rc = run_command(
-      'python3', '-c',
-      'print("@0@".replace("@1@", "@2@"))'.format(
-        bash_completion_dir, bash_completion_prefix, prefix,
-      ),
-      check: true,
-    )
-    bash_completion_dir = rc.stdout().strip()
+bash_completion_version = '2.0'
+bash_completion_dir =''
+if not get_option('bash_completion').disabled()
+  if readline_dep.found()
+    bash_completion_dir = get_option('bash_completion_dir')
+    if bash_completion_dir == ''
+      bash_completion_dep = dependency('bash-completion', version: '>=' + bash_completion_version, required: get_option('bash_completion'))
+      if bash_completion_dep.found()
+        bash_completion_dir = bash_completion_dep.get_variable(pkgconfig : 'completionsdir')
+        bash_completion_prefix = bash_completion_dep.get_variable(pkgconfig : 'prefix')
+        rc = run_command(
+          'python3', '-c',
+          'print("@0@".replace("@1@", "@2@"))'.format(
+            bash_completion_dir, bash_completion_prefix, prefix,
+          ),
+          check: true,
+        )
+        bash_completion_dir = rc.stdout().strip()
+      endif
+    endif
+  elif get_option('bash_completion').enabled()
+   error('readline is required for bash completion support')
   endif
 endif
 
@@ -2327,7 +2326,7 @@ libs_summary = {
   'apparmor': apparmor_dep,
   'attr': attr_dep,
   'audit': audit_dep,
-  'bash_completion': bash_completion_dep,
+  'bash_completion_dir': bash_completion_dir,
   'blkid': blkid_dep,
   'capng': capng_dep,
   'curl': curl_dep,
